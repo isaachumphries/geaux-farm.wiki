@@ -369,6 +369,15 @@ create policy guide_images_delete on storage.objects for delete to authenticated
   using (bucket_id = 'guide-images' and (storage.foldername(name))[1] = auth.uid()::text);
 ```
 
+Migration `geaux_farm/supabase/migrations/0003_guide_images_select.sql` adds the storage policy 0001 left out ([#143](https://github.com/isaachumphries/geaux-farm/issues/143)). The Storage API's `remove()` runs `delete ... where bucket_id = ... and name = any(...) returning *`, and Postgres applies SELECT policies to a DELETE that reads columns, so without a SELECT policy `guide_images_delete` never matches and an author's image stays:
+
+```sql
+create policy guide_images_select on storage.objects for select to authenticated
+  using (bucket_id = 'guide-images' and (storage.foldername(name))[1] = auth.uid()::text);
+```
+
+It is scoped to the author's own `{uid}/` folder on purpose. The bucket is public, so images load by URL without a policy, and a bucket-wide SELECT would only let any client list every author's folder, including the image names of unpublished drafts.
+
 ## Seed guides
 
 Ten guides by team account `@geauxfarm`, written in `geaux_farm/supabase/seed.sql`:
