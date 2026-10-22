@@ -137,9 +137,12 @@ Works without an account.
 |Plants|catalog search picker|
 |Preview|"Publish" / "Save draft"|
 
-- "Save draft" is allowed once a title exists. Because of the table constraints, the first draft insert needs a title of 5–80 characters and a difficulty; an empty summary is stored as `''`.
+- "Save draft" is allowed once a title exists. Because of the table constraints, every draft save needs a title of 5–80 characters (the check applies to updates too), and the first insert also needs a difficulty; an empty summary is stored as `''`.
 - "Publish" requires: title 5–80, summary 1–280, difficulty, ≥1 space type, ≥1 material, ≥1 step.
-- Authors can edit their published guides in place.
+- Authors can edit their published guides in place: the editor opens the author's own row from `guides` (drafts included), keeps `status = 'published'`, and offers only "Publish" for a published guide, never "Save draft".
+- Opening the editor signed out shows the sign-in sheet first; dismissing it leaves the editor. A refused update (hidden guide) shows "This guide can no longer be edited" and keeps the local edits.
+- Delete (CM-02 overflow, own guide) asks "Delete this guide?" / "It will be removed from the community for everyone. This can't be undone." with Cancel / Delete, then returns to the feed with "Guide deleted".
+- Field errors (shown inline per field and listed on Preview under "Fix these first", each with an Edit link to its step): "Add a title", "Use at least 5 characters", "Use at most 80 characters", "Add a summary", "Use at most 280 characters", "Pick a difficulty", "Pick at least one space", "Add at least one material", "Every material needs a name", "Add at least one step", "Every step needs a title", "Keep each step to 1000 characters", "Pick at most 10 plants", "Pick at most 5 tags".
 - Images: `image_picker` with maxWidth 1600 and imageQuality 80, uploaded to the public bucket `guide-images` at `{uid}/{guideId}/{uuid}.jpg`. Guide ids are server-generated (clients have no insert grant on `id`), so the editor inserts the draft row first (`insert(...).select('id')`) and only then uploads images under that id.
 
 ## Auth
