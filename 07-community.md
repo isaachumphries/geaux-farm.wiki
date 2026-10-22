@@ -145,6 +145,16 @@ Works without an account.
 - Field errors (shown inline per field and listed on Preview under "Fix these first", each with an Edit link to its step): "Add a title", "Use at least 5 characters", "Use at most 80 characters", "Add a summary", "Use at most 280 characters", "Pick a difficulty", "Pick at least one space", "Add at least one material", "Every material needs a name", "Add at least one step", "Every step needs a title", "Keep each step to 1000 characters", "Pick at most 10 plants", "Pick at most 5 tags".
 - Images: `image_picker` with maxWidth 1600 and imageQuality 80, uploaded to the public bucket `guide-images` at `{uid}/{guideId}/{uuid}.jpg`. Guide ids are server-generated (clients have no insert grant on `id`), so the editor inserts the draft row first (`insert(...).select('id')`) and only then uploads images under that id.
 
+## My profile
+
+`CM-05` at `/community/me`, opened from the CM-01 header. Two lists behind a "My guides" / "Starred" switch:
+
+- **My guides:** the signed-in author's own rows from `guides` (not `guide_feed`), filtered on `author_id = auth.uid()` because `guides_read` also returns everyone's published guides. All statuses, newest `updated_at` first. A draft is labeled "Draft" and opens the editor (`/community/editor/:id`); the list reloads when the editor closes. A hidden guide is labeled "Hidden pending review" and opens `CM-02`, like a published one.
+- **Starred:** the published guides in the cached "Starred by me" set (§ Feed and ranking), newest star first (`guide_stars.created_at` desc). Opening `CM-05` does not fetch the set again; a star change on `CM-02` refreshes the set and the list follows.
+- Empty states: "No guides yet. Guides you write show up here, drafts included." and "No starred guides yet. Star a guide to keep it here."
+- Loading and error reuse `CM-01`'s skeleton cards and "Couldn't load guides." with Retry.
+- Opening `CM-05` signed out shows the sign-in sheet first; dismissing it goes back.
+
 ## Auth
 
 Sign-in is asked for only on the first community action (`CM-04` sheet: email → 6-digit code → username).
